@@ -1,0 +1,27 @@
+{
+  "name": "openclaw-portal",
+  "version": "1.0.0",
+  "description": "OpenClaw Office Self-Service Portal",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": [
+    "openclaw",
+    "portal",
+    "self-service"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "jsonwebtoken": "^9.0.0",
+    "bcryptjs": "^2.4.3",
+    "nodemailer": "^6.6.3",
+    "dotenv": "^16.0.3",
+    "axios": "^1.4.0",
+    "node-cron": "^3.0.2"
+  }
+}

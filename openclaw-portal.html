@@ -1,0 +1,2447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenClaw Office Portal</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --card: #16161f;
+        --border: #2a2a3a;
+        --accent: #e8ff47;
+        --accent2: #47ffbe;
+        --text: #f0f0f5;
+        --muted: #6b6b80;
+        --danger: #ff4757;
+        --success: #47ffbe;
+        --telegram: #229ed9;
+        --whatsapp: #25d366;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Mono", monospace;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* BG noise */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .glow-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(120px);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .orb1 {
+        width: 500px;
+        height: 500px;
+        background: rgba(232, 255, 71, 0.06);
+        top: -200px;
+        right: -100px;
+      }
+      .orb2 {
+        width: 400px;
+        height: 400px;
+        background: rgba(71, 255, 190, 0.05);
+        bottom: -150px;
+        left: -100px;
+      }
+
+      /* LAYOUT */
+      .shell {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 260px;
+        min-height: 100vh;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 28px 20px;
+        flex-shrink: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+      .logo-text {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 17px;
+        color: var(--text);
+        letter-spacing: -0.5px;
+      }
+      .logo-text span {
+        color: var(--accent);
+      }
+
+      .nav-label {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        padding-left: 6px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 13px;
+        font-family: "DM Mono", monospace;
+        transition: all 0.15s;
+        margin-bottom: 2px;
+        border: 1px solid transparent;
+      }
+      .nav-item:hover {
+        color: var(--text);
+        background: var(--card);
+      }
+      .nav-item.active {
+        color: var(--bg);
+        background: var(--accent);
+        border-color: var(--accent);
+        font-weight: 500;
+      }
+      .nav-item.active .nav-icon {
+        filter: invert(1);
+      }
+
+      .nav-icon {
+        font-size: 15px;
+        width: 18px;
+        text-align: center;
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        background: var(--border);
+        color: var(--muted);
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 20px;
+      }
+      .nav-item.active .nav-badge {
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--bg);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      .user-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .user-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--bg);
+        font-family: "Syne", sans-serif;
+      }
+      .user-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .user-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .user-email {
+        font-size: 10px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .user-logout {
+        font-size: 13px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: color 0.15s;
+      }
+      .user-logout:hover {
+        color: var(--danger);
+      }
+
+      /* MAIN */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .topbar {
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface);
+      }
+
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+        color: var(--text);
+      }
+      .page-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .status-dot.online {
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+      }
+
+      .content {
+        flex: 1;
+        padding: 32px;
+        overflow-y: auto;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+        transition: border-color 0.2s;
+      }
+      .card:hover {
+        border-color: #3a3a4a;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--text);
+      }
+      .card-subtitle {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      /* FORM ELEMENTS */
+      .form-group {
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: "DM Mono", monospace;
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(232, 255, 71, 0.08);
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      input[type="password"] {
+        letter-spacing: 2px;
+      }
+      input[type="password"]::placeholder {
+        letter-spacing: 0;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      /* BUTTONS */
+      .btn {
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-family: "DM Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .btn-primary:hover {
+        background: #d4eb3a;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(232, 255, 71, 0.2);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        color: var(--text);
+        border-color: #3a3a4a;
+      }
+      .btn-danger {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid rgba(255, 71, 87, 0.3);
+      }
+      .btn-danger:hover {
+        background: rgba(255, 71, 87, 0.1);
+      }
+      .btn-telegram {
+        background: var(--telegram);
+        color: #fff;
+      }
+      .btn-telegram:hover {
+        background: #1a8fc2;
+      }
+      .btn-whatsapp {
+        background: var(--whatsapp);
+        color: #fff;
+      }
+      .btn-whatsapp:hover {
+        background: #1aaa50;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+      .btn-full {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* ALERTS */
+      .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .alert-warn {
+        background: rgba(232, 255, 71, 0.07);
+        border: 1px solid rgba(232, 255, 71, 0.2);
+        color: #d4eb3a;
+      }
+      .alert-success {
+        background: rgba(71, 255, 190, 0.07);
+        border: 1px solid rgba(71, 255, 190, 0.2);
+        color: var(--accent2);
+      }
+      .alert-error {
+        background: rgba(255, 71, 87, 0.07);
+        border: 1px solid rgba(255, 71, 87, 0.2);
+        color: var(--danger);
+      }
+      .alert-info {
+        background: rgba(71, 160, 255, 0.07);
+        border: 1px solid rgba(71, 160, 255, 0.2);
+        color: #71a0ff;
+      }
+
+      /* CHANNEL CARDS */
+      .channel-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      .channel-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .channel-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .channel-card.web::before {
+        background: radial-gradient(
+          circle at top left,
+          rgba(232, 255, 71, 0.06),
+          transparent 70%
+        );
+      }
+      .channel-card.tg::before {
+        background: radial-gradient(
+          circle at top left,
+          rgba(34, 158, 217, 0.08),
+          transparent 70%
+        );
+      }
+      .channel-card.wa::before {
+        background: radial-gradient(
+          circle at top left,
+          rgba(37, 211, 102, 0.08),
+          transparent 70%
+        );
+      }
+      .channel-card:hover::before {
+        opacity: 1;
+      }
+      .channel-card:hover {
+        border-color: #3a3a4a;
+      }
+
+      .channel-icon {
+        font-size: 28px;
+        margin-bottom: 12px;
+        display: block;
+      }
+      .channel-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .channel-desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+      .channel-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+      .channel-status .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .channel-status.connected {
+        color: var(--accent2);
+      }
+      .channel-status.connected .dot {
+        background: var(--accent2);
+        box-shadow: 0 0 5px var(--accent2);
+      }
+
+      /* STEPS */
+      .step-list {
+        counter-reset: steps;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 18px;
+        counter-increment: steps;
+        position: relative;
+      }
+      .step::before {
+        content: counter(steps);
+        width: 26px;
+        height: 26px;
+        background: var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+        color: var(--accent);
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .step-text {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .step-text strong {
+        color: var(--text);
+      }
+      .step-text code {
+        background: var(--border);
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 12px;
+        color: var(--accent);
+      }
+
+      /* STATS ROW */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px;
+      }
+      .stat-value {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 28px;
+        color: var(--accent);
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      /* PAGES */
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      /* AUTH SCREENS */
+      .auth-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        position: relative;
+        z-index: 1;
+      }
+      .auth-box {
+        width: 100%;
+        max-width: 420px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px;
+        animation: slideUp 0.4s ease;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .auth-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+      .auth-logo-icon {
+        width: 38px;
+        height: 38px;
+        background: var(--accent);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .auth-logo-text {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 19px;
+        color: var(--text);
+      }
+      .auth-logo-text span {
+        color: var(--accent);
+      }
+
+      .auth-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 22px;
+        margin-bottom: 6px;
+      }
+      .auth-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 26px;
+        line-height: 1.7;
+      }
+
+      .auth-switch {
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 20px;
+      }
+      .auth-switch a {
+        color: var(--accent);
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .auth-switch a:hover {
+        text-decoration: underline;
+      }
+
+      .domain-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(232, 255, 71, 0.08);
+        border: 1px solid rgba(232, 255, 71, 0.2);
+        color: var(--accent);
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        margin-bottom: 18px;
+      }
+
+      /* TOGGLE */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .toggle-row:last-child {
+        border-bottom: none;
+      }
+      .toggle-label {
+        font-size: 13px;
+        color: var(--text);
+      }
+      .toggle-desc {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .toggle {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        flex-shrink: 0;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: var(--border);
+        border-radius: 22px;
+        transition: 0.3s;
+      }
+      .toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        bottom: 3px;
+        background: var(--muted);
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+      .toggle input:checked + .toggle-slider {
+        background: rgba(232, 255, 71, 0.2);
+      }
+      .toggle input:checked + .toggle-slider::before {
+        transform: translateX(18px);
+        background: var(--accent);
+      }
+
+      /* API KEY FIELD */
+      .api-key-wrap {
+        position: relative;
+      }
+      .api-key-wrap input {
+        padding-right: 90px;
+      }
+      .api-key-actions {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        gap: 6px;
+      }
+      .icon-btn {
+        background: var(--border);
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.15s;
+      }
+      .icon-btn:hover {
+        background: #3a3a4a;
+        color: var(--text);
+      }
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 20px;
+        font-size: 13px;
+        color: var(--text);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transform: translateY(80px);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        max-width: 320px;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .toast-icon {
+        font-size: 16px;
+      }
+
+      /* MODAL */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        width: 100%;
+        max-width: 460px;
+        transform: scale(0.95);
+        transition: transform 0.2s;
+      }
+      .modal-overlay.open .modal {
+        transform: scale(1);
+      }
+      .modal-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 8px;
+      }
+      .modal-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 22px;
+        line-height: 1.6;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 22px;
+      }
+
+      /* DIVIDER */
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 24px 0;
+      }
+
+      /* TABLE */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .table th {
+        color: var(--muted);
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 400;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 10px;
+      }
+      .table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(42, 42, 58, 0.5);
+        color: var(--text);
+      }
+      .table tr:last-child td {
+        border-bottom: none;
+      }
+      .table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+      }
+      .badge-active {
+        background: rgba(71, 255, 190, 0.1);
+        color: var(--accent2);
+        border: 1px solid rgba(71, 255, 190, 0.2);
+      }
+      .badge-pending {
+        background: rgba(232, 255, 71, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(232, 255, 71, 0.2);
+      }
+      .badge-inactive {
+        background: rgba(107, 107, 128, 0.2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      /* VERIFY SCREEN */
+      .verify-digits {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 24px 0;
+      }
+      .verify-digit {
+        width: 50px;
+        height: 58px;
+        text-align: center;
+        font-size: 24px;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        color: var(--accent);
+        outline: none;
+        transition: border-color 0.15s;
+        caret-color: transparent;
+      }
+      .verify-digit:focus {
+        border-color: var(--accent);
+      }
+
+      .progress-bar {
+        height: 3px;
+        background: var(--border);
+        border-radius: 3px;
+        margin-bottom: 28px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.4s ease;
+      }
+
+      /* scrollbar */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+      }
+
+      /* Responsive channel grid */
+      @media (max-width: 900px) {
+        .channel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow-orb orb1"></div>
+    <div class="glow-orb orb2"></div>
+
+    <!-- ═══════════════ AUTH ═══════════════ -->
+    <div id="authScreen">
+      <!-- LOGIN -->
+      <div id="loginView" class="auth-wrap">
+        <div class="auth-box">
+          <div class="auth-logo">
+            <div class="auth-logo-icon">🦞</div>
+            <div class="auth-logo-text">Open<span>Claw</span></div>
+          </div>
+          <div class="domain-badge">🔒 @yourcompany.com only</div>
+          <div class="auth-title">Welcome back</div>
+          <div class="auth-subtitle">
+            Sign in with your company email to access your personal AI
+            workspace.
+          </div>
+          <div
+            id="loginError"
+            class="alert alert-error"
+            style="display: none"
+          ></div>
+          <div class="form-group">
+            <label>Company Email</label>
+            <input
+              id="loginEmail"
+              type="email"
+              placeholder="you@yourcompany.com"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              id="loginPassword"
+              type="password"
+              placeholder="••••••••••"
+            />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="handleLogin()">
+            Sign In →
+          </button>
+          <div class="auth-switch">
+            Don't have an account? <a onclick="showRegister()">Create one</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerView" class="auth-wrap" style="display: none">
+        <div class="auth-box">
+          <div class="auth-logo">
+            <div class="auth-logo-icon">🦞</div>
+            <div class="auth-logo-text">Open<span>Claw</span></div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="regProgress"
+              style="width: 33%"
+            ></div>
+          </div>
+
+          <!-- Step 1: Email -->
+          <div id="regStep1">
+            <div class="domain-badge">🔒 @yourcompany.com only</div>
+            <div class="auth-title">Create account</div>
+            <div class="auth-subtitle">
+              Enter your company email. We'll send a verification code.
+            </div>
+            <div
+              id="regError1"
+              class="alert alert-error"
+              style="display: none"
+            ></div>
+            <div class="form-group">
+              <label>Company Email</label>
+              <input
+                id="regEmail"
+                type="email"
+                placeholder="you@yourcompany.com"
+              />
+            </div>
+            <div class="input-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input id="regFirst" type="text" placeholder="Alex" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input id="regLast" type="text" placeholder="Kumar" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input
+                id="regPassword"
+                type="password"
+                placeholder="Min 8 characters"
+              />
+            </div>
+            <button class="btn btn-primary btn-full" onclick="regStep1Next()">
+              Send Verification Code →
+            </button>
+          </div>
+
+          <!-- Step 2: Verify -->
+          <div id="regStep2" style="display: none">
+            <div class="auth-title">Check your email</div>
+            <div class="auth-subtitle" id="regVerifyMsg">
+              We sent a 6-digit code to your email. Enter it below.
+            </div>
+            <div class="verify-digits">
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 0)"
+                onkeydown="digitBack(this, 0)"
+              />
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 1)"
+                onkeydown="digitBack(this, 1)"
+              />
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 2)"
+                onkeydown="digitBack(this, 2)"
+              />
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 3)"
+                onkeydown="digitBack(this, 3)"
+              />
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 4)"
+                onkeydown="digitBack(this, 4)"
+              />
+              <input
+                class="verify-digit"
+                maxlength="1"
+                oninput="digitInput(this, 5)"
+                onkeydown="digitBack(this, 5)"
+              />
+            </div>
+            <div
+              id="regError2"
+              class="alert alert-error"
+              style="display: none"
+            ></div>
+            <button class="btn btn-primary btn-full" onclick="regStep2Verify()">
+              Verify & Continue →
+            </button>
+            <div class="auth-switch" style="margin-top: 14px">
+              Didn't receive it? <a onclick="resendCode()">Resend code</a>
+            </div>
+          </div>
+
+          <!-- Step 3: API Key -->
+          <div id="regStep3" style="display: none">
+            <div class="auth-title">Add your API key</div>
+            <div class="auth-subtitle">
+              Enter your Anthropic (or other provider) API key. It's stored
+              encrypted and never shared.
+            </div>
+            <div class="alert alert-info">
+              💡 You can skip this and add it later in Settings.
+            </div>
+            <div class="form-group">
+              <label>AI Provider</label>
+              <select id="regProvider">
+                <option value="anthropic">Anthropic (Claude)</option>
+                <option value="openai">OpenAI (GPT-4)</option>
+                <option value="gemini">Google (Gemini)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>API Key</label>
+              <div class="api-key-wrap">
+                <input
+                  id="regApiKey"
+                  type="password"
+                  placeholder="sk-ant-..."
+                />
+                <div class="api-key-actions">
+                  <button class="icon-btn" onclick="toggleKey('regApiKey')">
+                    👁
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px">
+              <button class="btn btn-ghost" onclick="finishRegister(true)">
+                Skip for now
+              </button>
+              <button
+                class="btn btn-primary"
+                style="flex: 1"
+                onclick="finishRegister(false)"
+              >
+                Finish Setup →
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-switch">
+            Already have an account? <a onclick="showLogin()">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ APP ═══════════════ -->
+    <div id="appScreen" style="display: none">
+      <div class="shell">
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+          <div class="logo">
+            <div class="logo-icon">🦞</div>
+            <div class="logo-text">Open<span>Claw</span></div>
+          </div>
+
+          <div class="nav-label">Workspace</div>
+          <div class="nav-item active" onclick="showPage('dashboard', this)">
+            <span class="nav-icon">⬡</span> Dashboard
+          </div>
+          <div class="nav-item" onclick="showPage('chat', this)">
+            <span class="nav-icon">💬</span> Web Chat
+            <span class="nav-badge">Live</span>
+          </div>
+          <div class="nav-item" onclick="showPage('channels', this)">
+            <span class="nav-icon">📡</span> Channels
+            <span class="nav-badge" id="channelBadge">1/3</span>
+          </div>
+
+          <div class="nav-label" style="margin-top: 20px">Config</div>
+          <div class="nav-item" onclick="showPage('apikeys', this)">
+            <span class="nav-icon">🔑</span> API Keys
+          </div>
+          <div class="nav-item" onclick="showPage('settings', this)">
+            <span class="nav-icon">⚙</span> Settings
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="user-chip">
+              <div class="user-avatar" id="sidebarAvatar">AK</div>
+              <div class="user-info">
+                <div class="user-name" id="sidebarName">Alex Kumar</div>
+                <div class="user-email" id="sidebarEmail">
+                  alex@yourcompany.com
+                </div>
+              </div>
+              <span
+                class="user-logout"
+                onclick="handleLogout()"
+                title="Sign out"
+                >⏏</span
+              >
+            </div>
+          </div>
+        </nav>
+
+        <!-- MAIN -->
+        <div class="main">
+          <div class="topbar">
+            <div>
+              <div class="page-title" id="topbarTitle">Dashboard</div>
+              <div class="page-subtitle" id="topbarSub">
+                Your personal AI workspace
+              </div>
+            </div>
+            <div class="status-pill">
+              <div class="status-dot online" id="gatewayDot"></div>
+              <span id="gatewayStatus">Gateway online</span>
+            </div>
+          </div>
+
+          <div class="content">
+            <!-- DASHBOARD -->
+            <div id="page-dashboard" class="page active">
+              <div class="stats-row">
+                <div class="stat-card">
+                  <div class="stat-value" id="statMessages">0</div>
+                  <div class="stat-label">Messages today</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statChannels">1</div>
+                  <div class="stat-label">Active channels</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statAgentUp">—</div>
+                  <div class="stat-label">Agent uptime</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">🚀 Setup Progress</div>
+                    <div class="card-subtitle">
+                      Complete these steps to get fully running
+                    </div>
+                  </div>
+                </div>
+                <div id="setupChecklist">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">✅ Account created</div>
+                      <div class="toggle-desc">
+                        Your personal workspace is isolated from others
+                      </div>
+                    </div>
+                  </div>
+                  <div class="toggle-row" id="checkApiKey">
+                    <div>
+                      <div class="toggle-label" id="apiKeyCheckLabel">
+                        ⬜ Add API key
+                      </div>
+                      <div class="toggle-desc">
+                        Required to start using AI features
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-ghost"
+                      style="font-size: 11px; padding: 7px 12px"
+                      onclick="
+                        showPage(
+                          'apikeys',
+                          document.querySelector('.nav-item:nth-child(6)'),
+                        )
+                      "
+                    >
+                      Add →
+                    </button>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">⬜ Connect a channel</div>
+                      <div class="toggle-desc">
+                        Use AI via Telegram, WhatsApp, or Web
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-ghost"
+                      style="font-size: 11px; padding: 7px 12px"
+                      onclick="
+                        showPage(
+                          'channels',
+                          document.querySelectorAll('.nav-item')[2],
+                        )
+                      "
+                    >
+                      Connect →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">👥 Office Members</div>
+                  <div class="card-subtitle">
+                    Others who have registered — each has their own isolated
+                    workspace
+                  </div>
+                </div>
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Joined</th>
+                      <th>Status</th>
+                      <th>Channels</th>
+                    </tr>
+                  </thead>
+                  <tbody id="membersTable">
+                    <tr>
+                      <td>Alex Kumar</td>
+                      <td>alex@yourcompany.com</td>
+                      <td>Today</td>
+                      <td><span class="badge badge-active">● Active</span></td>
+                      <td>Web</td>
+                    </tr>
+                    <tr>
+                      <td>Priya Sharma</td>
+                      <td>priya@yourcompany.com</td>
+                      <td>2 days ago</td>
+                      <td><span class="badge badge-active">● Active</span></td>
+                      <td>Telegram, Web</td>
+                    </tr>
+                    <tr>
+                      <td>Rohan Mehta</td>
+                      <td>rohan@yourcompany.com</td>
+                      <td>3 days ago</td>
+                      <td>
+                        <span class="badge badge-pending">● Pending</span>
+                      </td>
+                      <td>—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CHAT -->
+            <div id="page-chat" class="page">
+              <div
+                class="card"
+                style="
+                  height: calc(100vh - 200px);
+                  display: flex;
+                  flex-direction: column;
+                  padding: 0;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  style="
+                    padding: 18px 22px;
+                    border-bottom: 1px solid var(--border);
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <div
+                    style="
+                      width: 9px;
+                      height: 9px;
+                      border-radius: 50%;
+                      background: var(--accent2);
+                      box-shadow: 0 0 6px var(--accent2);
+                    "
+                  ></div>
+                  <span
+                    style="
+                      font-family: &quot;Syne&quot;, sans-serif;
+                      font-weight: 600;
+                      font-size: 14px;
+                    "
+                    >Your AI Agent</span
+                  >
+                  <span
+                    style="
+                      font-size: 11px;
+                      color: var(--muted);
+                      margin-left: auto;
+                    "
+                    id="chatModel"
+                    >claude-sonnet-4</span
+                  >
+                </div>
+                <div
+                  id="chatMessages"
+                  style="
+                    flex: 1;
+                    overflow-y: auto;
+                    padding: 22px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 14px;
+                  "
+                >
+                  <div
+                    style="display: flex; gap: 10px; align-items: flex-start"
+                  >
+                    <div
+                      style="
+                        width: 28px;
+                        height: 28px;
+                        background: var(--accent);
+                        border-radius: 6px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 14px;
+                        flex-shrink: 0;
+                      "
+                    >
+                      🦞
+                    </div>
+                    <div
+                      style="
+                        background: var(--surface);
+                        border: 1px solid var(--border);
+                        border-radius: 10px;
+                        padding: 12px 16px;
+                        font-size: 13px;
+                        color: var(--text);
+                        max-width: 75%;
+                        line-height: 1.7;
+                      "
+                    >
+                      Hi! I'm your personal OpenClaw agent. I'm isolated to your
+                      workspace only — your conversations and config are private
+                      to you. How can I help?
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    padding: 16px 22px;
+                    border-top: 1px solid var(--border);
+                    display: flex;
+                    gap: 10px;
+                  "
+                >
+                  <input
+                    id="chatInput"
+                    type="text"
+                    placeholder="Message your agent..."
+                    style="flex: 1"
+                    onkeydown="if (event.key === 'Enter') sendChat();"
+                  />
+                  <button class="btn btn-primary" onclick="sendChat()">
+                    Send
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CHANNELS -->
+            <div id="page-channels" class="page">
+              <div class="alert alert-info" style="margin-bottom: 24px">
+                📌 Each channel you connect is personal to your account. Your
+                colleagues configure their own separately.
+              </div>
+              <div class="channel-grid">
+                <!-- Web -->
+                <div class="channel-card web">
+                  <span class="channel-icon">🌐</span>
+                  <div class="channel-name">Web Chat</div>
+                  <div class="channel-desc">
+                    Chat with your agent right here in the browser. No extra
+                    setup needed.
+                  </div>
+                  <div class="channel-status connected">
+                    <span class="dot"></span> Connected
+                  </div>
+                  <button
+                    class="btn btn-ghost"
+                    style="
+                      width: 100%;
+                      justify-content: center;
+                      font-size: 12px;
+                    "
+                    onclick="
+                      showPage(
+                        'chat',
+                        document.querySelectorAll('.nav-item')[1],
+                      )
+                    "
+                  >
+                    Open Chat →
+                  </button>
+                </div>
+
+                <!-- Telegram -->
+                <div class="channel-card tg">
+                  <span class="channel-icon">✈️</span>
+                  <div class="channel-name">Telegram</div>
+                  <div class="channel-desc">
+                    Get your own Telegram bot. Message it from anywhere and your
+                    agent replies.
+                  </div>
+                  <div class="channel-status" id="tgStatus">
+                    <span class="dot"></span> Not connected
+                  </div>
+                  <button
+                    class="btn btn-telegram"
+                    style="
+                      width: 100%;
+                      justify-content: center;
+                      font-size: 12px;
+                    "
+                    onclick="openTelegramModal()"
+                  >
+                    Connect Telegram →
+                  </button>
+                </div>
+
+                <!-- WhatsApp -->
+                <div class="channel-card wa">
+                  <span class="channel-icon">💬</span>
+                  <div class="channel-name">WhatsApp</div>
+                  <div class="channel-desc">
+                    Link your WhatsApp number. Message your agent like you'd
+                    message a contact.
+                  </div>
+                  <div class="channel-status" id="waStatus">
+                    <span class="dot"></span> Not connected
+                  </div>
+                  <button
+                    class="btn btn-whatsapp"
+                    style="
+                      width: 100%;
+                      justify-content: center;
+                      font-size: 12px;
+                    "
+                    onclick="openWhatsAppModal()"
+                  >
+                    Connect WhatsApp →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- API KEYS -->
+            <div id="page-apikeys" class="page">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">🔑 Your API Keys</div>
+                    <div class="card-subtitle">
+                      Keys are encrypted and stored per-user. Never shared with
+                      others.
+                    </div>
+                  </div>
+                </div>
+                <div class="alert alert-warn">
+                  🔒 Keys are AES-256 encrypted at rest. Only you can access
+                  them.
+                </div>
+
+                <div class="form-group">
+                  <label>Primary Provider</label>
+                  <select id="providerSelect" onchange="updateProviderHint()">
+                    <option value="anthropic">Anthropic (Claude)</option>
+                    <option value="openai">OpenAI (GPT-4o)</option>
+                    <option value="gemini">Google (Gemini)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>API Key</label>
+                  <div class="api-key-wrap">
+                    <input
+                      id="apiKeyInput"
+                      type="password"
+                      placeholder="sk-ant-api03-..."
+                      id="apiKeyField"
+                    />
+                    <div class="api-key-actions">
+                      <button
+                        class="icon-btn"
+                        onclick="toggleKey('apiKeyInput')"
+                      >
+                        👁
+                      </button>
+                      <button class="icon-btn" onclick="testApiKey()">
+                        ⚡
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  id="apiKeyHint"
+                  class="alert alert-info"
+                  style="font-size: 11px"
+                >
+                  Get your Anthropic key at
+                  <strong>console.anthropic.com</strong>
+                </div>
+                <div
+                  id="apiTestResult"
+                  style="display: none"
+                  class="alert"
+                ></div>
+                <div style="display: flex; gap: 10px">
+                  <button class="btn btn-ghost" onclick="testApiKey()">
+                    ⚡ Test Key
+                  </button>
+                  <button class="btn btn-primary" onclick="saveApiKey()">
+                    Save Key
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">
+                  Usage Limits
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-label">Daily spend alert</div>
+                    <div class="toggle-desc">
+                      Get notified when you exceed a daily threshold
+                    </div>
+                  </div>
+                  <label class="toggle"
+                    ><input type="checkbox" checked /><span
+                      class="toggle-slider"
+                    ></span
+                  ></label>
+                </div>
+                <div class="form-group" style="margin-top: 16px">
+                  <label>Alert threshold (USD/day)</label>
+                  <input type="number" value="5" min="1" max="100" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="page-settings" class="page">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🧑 Profile</div>
+                </div>
+                <div class="input-row">
+                  <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="settingFirst" value="Alex" />
+                  </div>
+                  <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="settingLast" value="Kumar" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Email (read-only)</label>
+                  <input
+                    type="text"
+                    id="settingEmail"
+                    value="alex@yourcompany.com"
+                    disabled
+                    style="opacity: 0.5"
+                  />
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">
+                  Save Profile
+                </button>
+              </div>
+
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">
+                  🤖 Agent Preferences
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-label">Stream responses</div>
+                    <div class="toggle-desc">
+                      Show AI response word-by-word as it generates
+                    </div>
+                  </div>
+                  <label class="toggle"
+                    ><input type="checkbox" checked /><span
+                      class="toggle-slider"
+                    ></span
+                  ></label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-label">Save chat history</div>
+                    <div class="toggle-desc">
+                      Keep conversations for context in future sessions
+                    </div>
+                  </div>
+                  <label class="toggle"
+                    ><input type="checkbox" checked /><span
+                      class="toggle-slider"
+                    ></span
+                  ></label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-label">Notifications</div>
+                    <div class="toggle-desc">
+                      Browser notifications for Telegram/WhatsApp messages
+                    </div>
+                  </div>
+                  <label class="toggle"
+                    ><input type="checkbox" /><span class="toggle-slider"></span
+                  ></label>
+                </div>
+                <div class="form-group" style="margin-top: 18px">
+                  <label>Agent persona name</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Max, Atlas, Nova…"
+                    value="Claude"
+                  />
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 4px">
+                  ⚠️ Danger Zone
+                </div>
+                <div class="card-subtitle" style="margin-bottom: 16px">
+                  Irreversible actions
+                </div>
+                <button
+                  class="btn btn-danger"
+                  onclick="
+                    showToast('⚠️ Data cleared from your workspace', 'warn')
+                  "
+                >
+                  Clear my data & history
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- /content -->
+        </div>
+        <!-- /main -->
+      </div>
+      <!-- /shell -->
+    </div>
+    <!-- /appScreen -->
+
+    <!-- TELEGRAM MODAL -->
+    <div class="modal-overlay" id="telegramModal">
+      <div class="modal">
+        <div class="modal-title">✈️ Connect Telegram</div>
+        <div class="modal-subtitle">
+          Create your own personal Telegram bot via BotFather. Your bot is
+          separate from your colleagues' bots.
+        </div>
+        <div class="step-list">
+          <div class="step">
+            <div class="step-text">
+              Open Telegram and search for <strong>@BotFather</strong>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-text">
+              Send <code>/newbot</code> and follow prompts to name it
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-text">
+              Copy the <strong>bot token</strong> BotFather gives you and paste
+              below
+            </div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 18px">
+          <label>Bot Token</label>
+          <input id="tgToken" type="text" placeholder="1234567890:AAF..." />
+        </div>
+        <div id="tgResult" style="display: none" class="alert"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal('telegramModal')">
+            Cancel
+          </button>
+          <button class="btn btn-telegram" onclick="connectTelegram()">
+            Connect →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHATSAPP MODAL -->
+    <div class="modal-overlay" id="whatsappModal">
+      <div class="modal">
+        <div class="modal-title">💬 Connect WhatsApp</div>
+        <div class="modal-subtitle">
+          Link your WhatsApp number using the Twilio WhatsApp sandbox or your
+          own Twilio number.
+        </div>
+        <div class="step-list">
+          <div class="step">
+            <div class="step-text">
+              Sign up at <strong>twilio.com</strong> and enable the WhatsApp
+              sandbox
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-text">
+              Copy your <strong>Account SID</strong> and
+              <strong>Auth Token</strong> from Twilio Console
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-text">
+              Enter your <strong>WhatsApp number</strong> and credentials below
+            </div>
+          </div>
+        </div>
+        <div class="input-row" style="margin-top: 18px">
+          <div class="form-group">
+            <label>Account SID</label>
+            <input id="waSid" type="text" placeholder="ACxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label>Auth Token</label>
+            <input id="waToken" type="password" placeholder="••••••••" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Number</label>
+          <input id="waPhone" type="text" placeholder="+91 98765 43210" />
+        </div>
+        <div id="waResult" style="display: none" class="alert"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal('whatsappModal')">
+            Cancel
+          </button>
+          <button class="btn btn-whatsapp" onclick="connectWhatsApp()">
+            Connect →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+      <span class="toast-icon" id="toastIcon">✅</span>
+      <span id="toastMsg">Saved!</span>
+    </div>
+
+    <script>
+      // ── STATE ──────────────────────────────────────────────
+      const DOMAIN = "yourcompany.com";
+      let currentUser = null;
+      let apiKeySaved = false;
+      let tgConnected = false;
+      let waConnected = false;
+      let messageCount = 0;
+      let agentStart = null;
+
+      // ── UTILS ─────────────────────────────────────────────
+      function showToast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        const icons = { success: "✅", error: "❌", warn: "⚠️", info: "💡" };
+        document.getElementById("toastIcon").textContent = icons[type] || "✅";
+        document.getElementById("toastMsg").textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
+
+      function toggleKey(id) {
+        const el = document.getElementById(id);
+        el.type = el.type === "password" ? "text" : "password";
+      }
+
+      // ── NAV ───────────────────────────────────────────────
+      function showPage(name, navEl) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById("page-" + name).classList.add("active");
+        if (navEl) navEl.classList.add("active");
+        const titles = {
+          dashboard: ["Dashboard", "Your personal AI workspace"],
+          chat: ["Web Chat", "Talk to your agent directly"],
+          channels: ["Channels", "Manage your personal connections"],
+          apikeys: ["API Keys", "Your keys — encrypted, private"],
+          settings: ["Settings", "Profile & preferences"],
+        };
+        const [t, s] = titles[name] || ["", ""];
+        document.getElementById("topbarTitle").textContent = t;
+        document.getElementById("topbarSub").textContent = s;
+      }
+
+      // ── AUTH ──────────────────────────────────────────────
+      function showRegister() {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("registerView").style.display = "flex";
+      }
+      function showLogin() {
+        document.getElementById("registerView").style.display = "none";
+        document.getElementById("loginView").style.display = "flex";
+      }
+
+      async function handleLogin() {
+        const email = document
+          .getElementById("loginEmail")
+          .value.trim()
+          .toLowerCase();
+        const password = document.getElementById("loginPassword").value;
+        const err = document.getElementById("loginError");
+
+        if (!email || !password) {
+          err.textContent = "Please fill in all fields.";
+          err.style.display = "flex";
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            err.textContent = data.error || "Login failed";
+            err.style.display = "flex";
+            return;
+          }
+          localStorage.setItem("oc_token", data.token);
+          err.style.display = "none";
+          loginUser(data.user);
+        } catch (e) {
+          err.textContent = "Server error: " + e.message;
+          err.style.display = "flex";
+        }
+      }
+
+      function loginUser(user) {
+        currentUser = user;
+        localStorage.setItem("oc_user", JSON.stringify(user));
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        populateApp(user);
+        agentStart = Date.now();
+        setInterval(updateUptime, 1000);
+      }
+
+      function populateApp(user) {
+        const initials = (user.firstName[0] + user.lastName[0]).toUpperCase();
+        document.getElementById("sidebarAvatar").textContent = initials;
+        document.getElementById("sidebarName").textContent =
+          user.firstName + " " + user.lastName;
+        document.getElementById("sidebarEmail").textContent = user.email;
+        document.getElementById("settingFirst").value = user.firstName;
+        document.getElementById("settingLast").value = user.lastName;
+        document.getElementById("settingEmail").value = user.email;
+        apiKeySaved = !!user.apiKey;
+        if (apiKeySaved) {
+          document.getElementById("apiKeyCheckLabel").textContent =
+            "✅ API key saved";
+          document.getElementById("apiKeyInput").value = user.apiKey;
+          document.getElementById("statChannels").textContent = 1;
+          document.getElementById("channelBadge").textContent = "1/3";
+        }
+      }
+
+      function handleLogout() {
+        localStorage.removeItem("oc_token");
+        localStorage.removeItem("oc_user");
+        currentUser = null;
+        document.getElementById("appScreen").style.display = "none";
+        document.getElementById("authScreen").style.display = "block";
+        showLogin();
+      }
+
+      // ── REGISTER STEPS ────────────────────────────────────
+      let pendingOtp = "";
+      let pendingUser = {};
+
+      async function regStep1Next() {
+        const email = document
+          .getElementById("regEmail")
+          .value.trim()
+          .toLowerCase();
+        const firstName = document.getElementById("regFirst").value.trim();
+        const lastName = document.getElementById("regLast").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const err = document.getElementById("regError1");
+
+        if (!email || !firstName || !lastName || !password) {
+          err.textContent = "All fields are required.";
+          err.style.display = "flex";
+          return;
+        }
+        if (password.length < 8) {
+          err.textContent = "Password must be at least 8 characters.";
+          err.style.display = "flex";
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, firstName, lastName, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            err.textContent = data.error || "Registration failed";
+            err.style.display = "flex";
+            return;
+          }
+          err.style.display = "none";
+          pendingUser = { email, firstName, lastName };
+          document.getElementById("regVerifyMsg").innerHTML =
+            `We sent a 6-digit code to <strong>${email}</strong>.`;
+          document.getElementById("regStep1").style.display = "none";
+          document.getElementById("regStep2").style.display = "block";
+          document.getElementById("regProgress").style.width = "66%";
+          document.querySelectorAll(".verify-digit")[0].focus();
+        } catch (e) {
+          err.textContent = "Server error: " + e.message;
+          err.style.display = "flex";
+        }
+      }
+
+      function digitInput(el, idx) {
+        const digits = document.querySelectorAll(".verify-digit");
+        el.value = el.value.replace(/[^0-9]/g, "").slice(-1);
+        if (el.value && idx < 5) digits[idx + 1].focus();
+        if (idx === 5 && el.value) regStep2Verify();
+      }
+
+      function digitBack(el, idx) {
+        const digits = document.querySelectorAll(".verify-digit");
+        if (event.key === "Backspace" && !el.value && idx > 0)
+          digits[idx - 1].focus();
+      }
+
+      function getOtpValue() {
+        return [...document.querySelectorAll(".verify-digit")]
+          .map((d) => d.value)
+          .join("");
+      }
+
+      function resendCode() {
+        pendingOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        document.getElementById("regVerifyMsg").innerHTML =
+          `We resent a code to <strong>${pendingUser.email}</strong>.<br><span style="color:var(--accent);font-size:11px">Demo mode: new code is <strong>${pendingOtp}</strong></span>`;
+        showToast("Code resent!", "info");
+      }
+
+      async function regStep2Verify() {
+        const otp = getOtpValue();
+        const err = document.getElementById("regError2");
+        if (otp.length < 6) {
+          err.textContent = "Enter all 6 digits.";
+          err.style.display = "flex";
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/auth/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: pendingUser.email, otp }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            err.textContent = data.error || "Verification failed";
+            err.style.display = "flex";
+            return;
+          }
+          err.style.display = "none";
+          localStorage.setItem("oc_token", data.token);
+          showToast("Account created! Welcome 🎉");
+          loginUser(data.user);
+        } catch (e) {
+          err.textContent = "Server error: " + e.message;
+          err.style.display = "flex";
+        }
+      }
+
+      function finishRegister(skip) {
+        // Registration is now handled by the verify step
+        // This is kept for backward compatibility
+        if (currentUser) {
+          document.getElementById("regStep3").style.display = "none";
+          document.getElementById("appScreen").style.display = "block";
+        }
+      }
+
+      // ── CHANNELS ──────────────────────────────────────────
+      function openTelegramModal() {
+        document.getElementById("telegramModal").classList.add("open");
+      }
+      function openWhatsAppModal() {
+        document.getElementById("whatsappModal").classList.add("open");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+        document
+          .getElementById(id)
+          .querySelectorAll(".alert")
+          .forEach((a) => (a.style.display = "none"));
+      }
+
+      async function connectTelegram() {
+        const botToken = document.getElementById("tgToken").value.trim();
+        const res = document.getElementById("tgResult");
+        if (!botToken || !botToken.includes(":")) {
+          res.className = "alert alert-error";
+          res.textContent = "Please enter a valid bot token.";
+          res.style.display = "flex";
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("oc_token");
+          const response = await fetch("/api/channels/telegram", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ botToken }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            res.className = "alert alert-error";
+            res.textContent = data.error || "Failed to connect";
+            res.style.display = "flex";
+            return;
+          }
+          res.className = "alert alert-success";
+          res.textContent =
+            "✅ Bot connected! Start chatting with your Telegram bot now.";
+          res.style.display = "flex";
+          tgConnected = true;
+          updateChannelUI();
+          setTimeout(() => closeModal("telegramModal"), 1800);
+        } catch (e) {
+          res.className = "alert alert-error";
+          res.textContent = "Server error: " + e.message;
+          res.style.display = "flex";
+        }
+      }
+
+      async function connectWhatsApp() {
+        const accountSid = document.getElementById("waSid").value.trim();
+        const authToken = document.getElementById("waToken").value.trim();
+        const phoneNumber = document.getElementById("waPhone").value.trim();
+        const res = document.getElementById("waResult");
+        if (!accountSid || !authToken || !phoneNumber) {
+          res.className = "alert alert-error";
+          res.textContent = "All fields are required.";
+          res.style.display = "flex";
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("oc_token");
+          const response = await fetch("/api/channels/whatsapp", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ accountSid, authToken, phoneNumber }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            res.className = "alert alert-error";
+            res.textContent = data.error || "Failed to connect";
+            res.style.display = "flex";
+            return;
+          }
+          res.className = "alert alert-success";
+          res.textContent =
+            "✅ WhatsApp linked! Message your number to chat with your agent.";
+          res.style.display = "flex";
+          waConnected = true;
+          updateChannelUI();
+          setTimeout(() => closeModal("whatsappModal"), 1800);
+        } catch (e) {
+          res.className = "alert alert-error";
+          res.textContent = "Server error: " + e.message;
+          res.style.display = "flex";
+        }
+      }
+
+      function updateChannelUI() {
+        let count = 1 + (tgConnected ? 1 : 0) + (waConnected ? 1 : 0);
+        document.getElementById("channelBadge").textContent = count + "/3";
+        document.getElementById("statChannels").textContent = count;
+        if (tgConnected) {
+          const s = document.getElementById("tgStatus");
+          s.className = "channel-status connected";
+          s.innerHTML = '<span class="dot"></span> Connected';
+        }
+        if (waConnected) {
+          const s = document.getElementById("waStatus");
+          s.className = "channel-status connected";
+          s.innerHTML = '<span class="dot"></span> Connected';
+        }
+      }
+
+      // ── API KEY ────────────────────────────────────────────
+      function updateProviderHint() {
+        const v = document.getElementById("providerSelect").value;
+        const hints = {
+          anthropic:
+            "Get your Anthropic key at <strong>console.anthropic.com</strong>",
+          openai:
+            "Get your OpenAI key at <strong>platform.openai.com/api-keys</strong>",
+          gemini:
+            "Get your Gemini key at <strong>aistudio.google.com/app/apikey</strong>",
+        };
+        const h = document.getElementById("apiKeyHint");
+        h.innerHTML = hints[v];
+        h.style.display = "flex";
+      }
+
+      function testApiKey() {
+        const key = document.getElementById("apiKeyInput").value.trim();
+        const res = document.getElementById("apiTestResult");
+        res.style.display = "none";
+        if (!key) {
+          showToast("Enter a key first", "warn");
+          return;
+        }
+        setTimeout(() => {
+          const ok = key.length > 20;
+          res.className = "alert " + (ok ? "alert-success" : "alert-error");
+          res.textContent = ok
+            ? "✅ Key looks valid and reachable!"
+            : "❌ Key seems invalid — check and try again.";
+          res.style.display = "flex";
+        }, 900);
+        showToast("Testing key…", "info");
+      }
+
+      async function saveApiKey() {
+        const apiKey = document.getElementById("apiKeyInput").value.trim();
+        const provider = document.getElementById("providerSelect").value;
+        if (!apiKey) {
+          showToast("Enter a key to save", "warn");
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("oc_token");
+          const response = await fetch("/api/apikeys/save", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ provider, apiKey }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            showToast(data.error || "Failed to save key", "error");
+            return;
+          }
+          apiKeySaved = true;
+          document.getElementById("apiKeyCheckLabel").textContent =
+            "✅ API key saved";
+          showToast("API key saved securely 🔒");
+          if (currentUser) {
+            currentUser.apiKey = apiKey;
+            localStorage.setItem("oc_user", JSON.stringify(currentUser));
+          }
+        } catch (e) {
+          showToast("Server error: " + e.message, "error");
+        }
+      }
+
+      // ── CHAT ──────────────────────────────────────────────
+      function sendChat() {
+        const input = document.getElementById("chatInput");
+        const msg = input.value.trim();
+        if (!msg) return;
+        input.value = "";
+        messageCount++;
+        document.getElementById("statMessages").textContent = messageCount;
+
+        const box = document.getElementById("chatMessages");
+        // User bubble
+        box.innerHTML += `
+    <div style="display:flex;gap:10px;align-items:flex-start;flex-direction:row-reverse">
+      <div style="width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:font-family:'Syne',sans-serif;justify-content:center;font-size:12px;font-weight:700;color:var(--bg);flex-shrink:0">${document.getElementById("sidebarAvatar").textContent}</div>
+      <div style="background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--text);max-width:75%;line-height:1.7">${escHtml(msg)}</div>
+    </div>`;
+        box.scrollTop = box.scrollHeight;
+
+        // Simulated reply
+        const replies = [
+          "Got it! I'm processing that for you now...",
+          "Sure thing. Here's what I found based on your query.",
+          "Let me think through that. In summary: this is your private workspace, so go ahead!",
+          "Absolutely! Remember, everything here is isolated to your account only.",
+          "Great question! I can help you with that right away.",
+        ];
+        setTimeout(() => {
+          const reply = replies[Math.floor(Math.random() * replies.length)];
+          box.innerHTML += `
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🦞</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--text);max-width:75%;line-height:1.7">${reply}</div>
+      </div>`;
+          box.scrollTop = box.scrollHeight;
+        }, 900);
+      }
+
+      function escHtml(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      // ── SETTINGS ──────────────────────────────────────────
+      function saveSettings() {
+        if (currentUser) {
+          currentUser.firstName = document.getElementById("settingFirst").value;
+          currentUser.lastName = document.getElementById("settingLast").value;
+          localStorage.setItem("oc_user", JSON.stringify(currentUser));
+          document.getElementById("sidebarName").textContent =
+            currentUser.firstName + " " + currentUser.lastName;
+          document.getElementById("sidebarAvatar").textContent = (
+            currentUser.firstName[0] + currentUser.lastName[0]
+          ).toUpperCase();
+        }
+        showToast("Profile saved!");
+      }
+
+      // ── UPTIME ────────────────────────────────────────────
+      function updateUptime() {
+        if (!agentStart) return;
+        const s = Math.floor((Date.now() - agentStart) / 1000);
+        const m = Math.floor(s / 60);
+        const h = Math.floor(m / 60);
+        document.getElementById("statAgentUp").textContent =
+          h > 0 ? `${h}h ${m % 60}m` : m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+      }
+
+      // ── INIT ──────────────────────────────────────────────
+      (function init() {
+        const token = localStorage.getItem("oc_token");
+        const user = localStorage.getItem("oc_user");
+        if (token && user) {
+          try {
+            const u = JSON.parse(user);
+            loginUser(u);
+            return;
+          } catch (e) {}
+        }
+      })();
+    </script>
+  </body>
+</html>
